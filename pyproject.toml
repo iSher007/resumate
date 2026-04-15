@@ -1,0 +1,27 @@
+[project]
+name = "resumate"
+version = "0.1.0"
+description = "Parse resumes from images, PDF, DOC, and DOCX using DeepSeek-OCR."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "click>=8.1",
+    "pdf2image>=1.17",
+    "pillow>=10.4",
+    "pillow-heif>=0.20",
+    "pypdf>=5.0",
+    "python-docx>=1.1",
+    "requests>=2.32",
+    "rich>=13.9",
+    "striprtf>=0.0.28",
+]
+
+[project.scripts]
+resumate = "resumate.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["resumate"]
