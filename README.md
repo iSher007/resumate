@@ -46,17 +46,27 @@ OCR_SERVICE_URL=http://gpu-box.local:8000 uv run resumate parse resume.jpg
 
 ## How it works
 
-| Format     | Strategy                                                                 |
-| ---------- | ------------------------------------------------------------------------ |
-| Images     | DeepSeek-OCR directly                                                    |
-| PDF (text) | Native text extraction via `pypdf`                                       |
-| PDF (scan) | Rendered page-by-page with `pdf2image`, each page sent to DeepSeek-OCR   |
-| DOCX       | Native `python-docx` extraction — no OCR needed                          |
-| RTF        | Native `striprtf` extraction — no OCR needed                             |
-| TXT / MD   | Read as UTF-8                                                            |
-| DOC        | LibreOffice converts to DOCX, then the DOCX path                         |
+| Format      | Strategy                                                                            |
+| ----------- | ----------------------------------------------------------------------------------- |
+| Images      | DeepSeek-OCR directly                                                               |
+| PDF (text)  | Native text extraction via `pypdf`                                                  |
+| PDF (scan)  | Rendered page-by-page with `pdf2image`, each page sent to DeepSeek-OCR              |
+| DOCX (text) | Native `python-docx` extraction — instant                                           |
+| DOCX (scan) | If native text < 200 chars, embedded images in `word/media/` are extracted and OCR'd |
+| RTF         | Native `striprtf` extraction — no OCR needed                                        |
+| TXT / MD    | Read as UTF-8                                                                       |
+| DOC         | LibreOffice converts to DOCX, then the DOCX path (incl. scan fallback)              |
 
 Images include iPhone defaults (HEIC/HEIF via `pillow-heif`), JFIF, and AVIF.
+
+### Scanned-in-Word resumes
+
+Real-world HR pipelines occasionally receive `.docx` / `.doc` files where the
+resume is a scanned image inserted as a picture, with no text layer. ResuMate
+detects this (`< 200` chars from `python-docx`), unzips the document, and
+runs DeepSeek-OCR on every embedded image, concatenating results with any
+native text. In the bundled `samples/` set, ~15% of `.docx` files fall into
+this category — without the fallback they'd return empty.
 
 ## Performance notes
 
